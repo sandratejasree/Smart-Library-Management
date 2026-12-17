@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Smart Library Management System - Phase 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for Smart Library Management System Phase 2 (/api/v1)"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "loanId", "value": "" },
+    { "key": "bookId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Reports",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Get Reports (Official Demo Date 2026-12-15)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports?date=2026-12-15" }
+        }
+      ]
+    },
+    {
+      "name": "2. Books CRUD",
+      "item": [
+        {
+          "name": "Get All Books",
+          "request": { "method": "GET", "url": "{{baseUrl}}/books" }
+        },
+        {
+          "name": "Get Book by ID (B101)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/books/B101" }
+        },
+        {
+          "name": "Create Book (B104)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "book-create-b104" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"B104\",\n  \"title\": \"Database Systems\",\n  \"totalCopies\": 2\n}"
+            },
+            "url": "{{baseUrl}}/books"
+          }
+        },
+        {
+          "name": "Update Book (B104)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"totalCopies\": 3\n}" },
+            "url": "{{baseUrl}}/books/B104"
+          }
+        },
+        {
+          "name": "Soft Delete Book (B104)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/books/B104" }
+        }
+      ]
+    },
+    {
+      "name": "3. Issues, Returns & Fine Payment",
+      "item": [
+        {
+          "name": "Get All Issues",
+          "request": { "method": "GET", "url": "{{baseUrl}}/issues?date=2026-12-15" }
+        },
+        {
+          "name": "Get Overdue Issues",
+          "request": { "method": "GET", "url": "{{baseUrl}}/issues?overdue=true&date=2026-12-15" }
+        },
+        {
+          "name": "Issue Book (with Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "issue-demo-106-b102" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"106\",\n  \"studentName\": \"Meera\",\n  \"bookId\": \"B102\",\n  \"issueDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          }
+        },
+        {
+          "name": "Return Book (replace :id with loan _id)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"returnDate\": \"2026-12-25\"\n}" },
+            "url": "{{baseUrl}}/issues/{{loanId}}/return"
+          }
+        },
+        {
+          "name": "Pay Fine (replace :id with loan _id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pay-fine-demo-1" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/issues/{{loanId}}/pay-fine"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reservations",
+      "item": [
+        {
+          "name": "Get Waiting Reservations",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reservations" }
+        },
+        {
+          "name": "Create Reservation (B101)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "reserve-107-b101" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"107\",\n  \"studentName\": \"Vikram\",\n  \"bookId\": \"B101\"\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "Cancel Reservation (Soft Delete)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/reservations/{{reservationId}}" }
+        }
+      ]
+    },
+    {
+      "name": "5. Audit Logs & Migration",
+      "item": [
+        {
+          "name": "Get All Audit Logs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auditlogs" }
+        },
+        {
+          "name": "Get Audit Logs by recordId",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auditlogs?recordId=localStorage" }
+        },
+        {
+          "name": "Import LocalStorage Data (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"books\": [\n    { \"bookId\": \"B105\", \"title\": \"Operating Systems\", \"totalCopies\": 2 }\n  ],\n  \"loans\": [\n    { \"studentId\": \"201\", \"name\": \"Ananya\", \"bookId\": \"B105\", \"issueDate\": \"2026-12-10\", \"dueDate\": \"2026-12-17\" }\n  ],\n  \"queue\": []\n}"
+            },
+            "url": "{{baseUrl}}/import"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Error & Hard Rule Tests",
+      "item": [
+        {
+          "name": "Invalid Input Test (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"studentId\": \"\"\n}" },
+            "url": "{{baseUrl}}/issues"
+          }
+        },
+        {
+          "name": "NO_COPY Test (409 on B101)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"999\",\n  \"studentName\": \"Test Student\",\n  \"bookId\": \"B101\",\n  \"issueDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          }
+        },
+        {
+          "name": "Duplicate Issue Test (409 Rahul + B103)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"103\",\n  \"studentName\": \"Rahul\",\n  \"bookId\": \"B103\",\n  \"issueDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          }
+        },
+        {
+          "name": "FINE_PENDING Test (409 after returning overdue loan)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"101\",\n  \"studentName\": \"Arjun\",\n  \"bookId\": \"B102\",\n  \"issueDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          }
+        },
+        {
+          "name": "Idempotency Replay Test (Run Twice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "idemp-test-key-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"108\",\n  \"studentName\": \"Kavya\",\n  \"bookId\": \"B103\",\n  \"issueDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Library Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><i class="bi bi-book-half"></i><h4>Smart Library</h4><small>Management System</small></div>
+  <nav id="navigation">
+    <a class="active" data-page="dashboard"><i class="bi bi-grid"></i> Dashboard</a>
+    <a data-page="books"><i class="bi bi-book"></i> Books</a>
+    <a data-page="transactions"><i class="bi bi-arrow-left-right"></i> Issue / Return</a>
+    <a data-page="reservations"><i class="bi bi-bookmark-check"></i> Reservations</a>
+    <a data-page="overdue"><i class="bi bi-clock-history"></i> Overdue List</a>
+    <a data-page="reports"><i class="bi bi-bar-chart"></i> Reports</a>
+    <a data-page="audit"><i class="bi bi-journal-text"></i> Audit Logs</a>
+    <a data-page="search"><i class="bi bi-search"></i> Search</a>
+  </nav>
+  <div class="sidebar-bottom"><i class="bi bi-bookshelf"></i><p>Read · Learn · Grow</p></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><span class="eyebrow">SMART LIBRARY PORTAL</span><h2 id="pageTitle">Dashboard</h2></div><div class="top-right"><label><i class="bi bi-calendar3"></i><input type="date" id="today"></label><span class="library"><i class="bi bi-building"></i> Smart Library</span></div></header>
+<div id="notice" class="alert d-none"></div>
+
+<section class="page active" id="dashboard">
+  <div class="welcome"><div><small>YOUR KNOWLEDGE HUB</small><h1>Welcome to Smart Library! 👋</h1><p>Manage books, track issues and returns, and keep your library organized.</p></div><i class="bi bi-journals"></i></div>
+  <div class="stats">
+    <div class="stat blue"><i class="bi bi-books"></i><div><span>Book Titles</span><b id="totalTitles">0</b></div></div>
+    <div class="stat green"><i class="bi bi-check-circle"></i><div><span>Available Copies</span><b id="availableBooks">0</b></div></div>
+    <div class="stat purple"><i class="bi bi-people"></i><div><span>Currently Issued</span><b id="issuedBooks">0</b></div></div>
+    <div class="stat orange"><i class="bi bi-clock"></i><div><span>Overdue</span><b id="overdueCount">0</b></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Library at a glance</h3><span class="muted" id="dashboardSummaryMeta">Inventory summary</span></div><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Book ID</th><th>Title</th><th>Total Copies</th><th>Available</th><th>Status</th></tr></thead><tbody id="dashboardBooks"></tbody></table></div></div>
+  <div class="panel quick"><div><h3>Quick Actions</h3><p>Jump directly to a library task.</p></div><button class="btn btn-primary" data-goto="transactions"><i class="bi bi-arrow-left-right"></i> Issue / Return</button><button class="btn btn-outline-primary" data-goto="reservations"><i class="bi bi-bookmark"></i> Make Reservation</button><button class="btn btn-outline-primary" data-goto="books"><i class="bi bi-book"></i> Browse Books</button></div>
+</section>
+
+<section class="page" id="books">
+  <div class="page-intro"><h3>Book Inventory</h3><p>View book titles, copy counts and availability.</p></div>
+  <div class="panel">
+    <h3>Add New Book</h3>
+    <form id="addBookForm" class="form-row">
+      <input class="form-control" id="newBookId" required placeholder="Book ID (e.g. B104)">
+      <input class="form-control" id="newBookTitle" required placeholder="Book Title">
+      <input class="form-control" id="newBookCopies" type="number" min="1" value="1" required placeholder="Total Copies">
+      <button class="btn btn-primary">Add Book</button>
+    </form>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>All Books</h3><span class="muted">Library collection</span></div><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Book ID</th><th>Title</th><th>Total Copies</th><th>Available</th><th>Status</th><th>Action</th></tr></thead><tbody id="bookRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="transactions"><div class="page-intro"><h3>Issue & Return</h3><p>Issue books to students or record returned books.</p></div><div class="two-panels">
+<div class="panel"><div class="panel-head"><h3><i class="bi bi-send"></i> Issue a Book</h3></div><form id="issueForm" class="form-stack"><label>Student ID<input id="studentId" class="form-control" required placeholder="Enter student ID"></label><label>Student Name<input id="studentName" class="form-control" required placeholder="Enter student name"></label><label>Select Book<select id="issueBook" class="form-select"></select></label><label>Issue Date<input type="date" id="issueDate" class="form-control" required></label><button class="btn btn-primary w-100">Issue Book</button></form></div>
+<div class="panel"><div class="panel-head"><h3><i class="bi bi-box-arrow-in-left"></i> Return a Book</h3></div><form id="returnForm" class="form-stack"><label>Student ID<input id="returnId" class="form-control" required placeholder="Enter student ID"></label><label>Select Book<select id="returnBook" class="form-select"></select></label><label>Return Date<input type="date" id="returnDate" class="form-control" required></label><button class="btn btn-success w-100">Return Book</button></form></div></div>
+<div class="panel"><div class="panel-head"><h3>Loan Records</h3><span class="muted">Issue and return history</span></div><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due Date</th><th>Return Date</th><th>Status</th><th>Fine / Action</th></tr></thead><tbody id="loanRows"></tbody></table></div></div></section>
+
+<section class="page" id="reservations"><div class="page-intro"><h3>Reservations</h3><p>Join the waiting queue when a book has no available copies.</p></div><div class="panel"><h3>Reserve a Book</h3><form id="reserveForm" class="form-row"><input class="form-control" id="reserveId" required placeholder="Student ID"><input class="form-control" id="reserveName" required placeholder="Student Name"><select class="form-select" id="reserveBook"></select><button class="btn btn-primary">Add Reservation</button></form></div><div class="panel"><div class="panel-head"><h3>Reservation Queue</h3><span class="pill" id="queueCount">0 waiting</span></div><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Queue Position</th><th>Student ID</th><th>Student Name</th><th>Book</th><th>Action</th></tr></thead><tbody id="queueRows"></tbody></table></div></div></section>
+
+<section class="page" id="overdue"><div class="page-intro"><h3>Overdue Books</h3><p>Active loans past their due date and current fine amounts.</p></div><div class="panel"><div class="panel-head"><h3>Overdue Records</h3><span class="pill danger" id="overduePill">0 overdue</span></div><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Student</th><th>Book ID</th><th>Due Date</th><th>Days Late</th><th>Fine</th></tr></thead><tbody id="overdueRows"></tbody></table></div></div></section>
+
+<section class="page" id="reports">
+  <div class="page-intro"><h3>Reports & Statistics</h3><p>Live MongoDB aggregation summary of library activity and fines.</p></div>
+  <div class="stats report-stats">
+    <div class="stat blue"><i class="bi bi-cash-stack"></i><div><span>Fine Collected</span><b id="fineCollected">₹0</b></div></div>
+    <div class="stat orange"><i class="bi bi-wallet2"></i><div><span>Fine Pending</span><b id="finePending">₹0</b></div></div>
+    <div class="stat purple"><i class="bi bi-calendar-check"></i><div><span>Total Copies</span><b id="reportTotalCopies">0</b></div></div>
+    <div class="stat green"><i class="bi bi-currency-rupee"></i><div><span>Fine Rate</span><b>₹2 / Day</b></div></div>
+  </div>
+  <div class="panel">
+    <h3>LocalStorage Migration & Sync</h3>
+    <p class="muted">Import any existing Phase 1 LocalStorage records into MongoDB without creating duplicates.</p>
+    <button class="btn btn-primary" id="migrateBtn"><i class="bi bi-cloud-upload"></i> Migrate LocalStorage to MongoDB</button>
+    <button class="btn btn-outline-secondary" id="refreshBtn"><i class="bi bi-arrow-clockwise"></i> Refresh Data</button>
+  </div>
+</section>
+
+<section class="page" id="audit">
+  <div class="page-intro"><h3>Audit Logs</h3><p>Backend MongoDB audit trail of create, update, delete, return, fine, and auto-issue events.</p></div>
+  <div class="panel">
+    <div class="panel-head"><h3>Recent Library Activity</h3><input id="auditFilterInput" class="form-control form-control-sm" style="max-width:240px" placeholder="Filter by Record ID..."></div>
+    <div id="auditRows" class="activity-list"></div>
+  </div>
+</section>
+
+<section class="page" id="search"><div class="page-intro"><h3>Search Library Records</h3><p>Find loan records by Student ID, Name, or Book ID from MongoDB.</p></div><div class="panel"><input id="searchInput" class="form-control search-input" placeholder="Search student ID, name, or book ID..."><div class="table-responsive"><table class="table neat-table"><thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due Date</th><th>Returned</th><th>Status</th></tr></thead><tbody id="searchRows"></tbody></table></div></div></section>
+<footer>Smart Library Management System <span>Read · Learn · Grow</span></footer>
+</main></div><script src="script.js"></script>
+</body></html>

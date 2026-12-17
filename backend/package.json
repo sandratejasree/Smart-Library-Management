@@ -1,0 +1,18 @@
+{
+  "name": "smart-library-backend",
+  "version": "2.0.0",
+  "description": "Smart Library Management System Phase 2 Backend (Node.js + Express + MongoDB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed/seed.js",
+    "explain": "node seed/explainDemo.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  }
+}
